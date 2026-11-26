@@ -1,0 +1,9 @@
+pytest>=8.0
+requests>=2.31       # 금감원 API 호출
+SQLAlchemy>=2.0      # SQLite(로컬)/MySQL(운영) 공통 ORM
+fastapi>=0.110       # 웹 API/화면
+jinja2>=3.1          # HTML 템플릿 (자동 이스케이프로 XSS 방지)
+httpx>=0.27          # FastAPI TestClient 의존성 (테스트용)
+uvicorn>=0.29        # 로컬 실행
+boto3>=1.34          # S3에 SQLite 파일 보관·동기화 (Lambda 런타임에 포함, 로컬/테스트용)
+mangum>=0.17         # FastAPI(ASGI)를 AWS Lambda에서 실행하는 어댑터

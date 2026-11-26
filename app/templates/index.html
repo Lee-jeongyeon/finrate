@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2545">
+  <title>FinRate - 세후 실수령 이자 비교</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-soft: #13315c;
+      --blue: #1d4ed8;
+      --blue-soft: #eaf0ff;
+      --ink: #1b2430;
+      --muted: #5b6676;
+      --line: #e3e8ef;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --gold: #8a6d1d;
+      --gold-bg: #fbf3dc;
+      --danger: #9b1c1c;
+      --danger-bg: #fdecec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+      line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    header.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%); color: #fff; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .hero .wrap { padding-top: 28px; padding-bottom: 56px; }
+    .brand { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand span { color: #8fb4ff; }
+    .hero p { margin: 10px 0 0; color: #cbd8ee; font-size: 15px; max-width: 620px; }
+    .hero strong { color: #fff; }
+
+    main.wrap { margin-top: -32px; padding-bottom: 8px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(11, 37, 69, 0.08); padding: 20px;
+    }
+    form { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: end; }
+    @media (min-width: 760px) { form { grid-template-columns: auto 1.3fr 1fr auto; } }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field > span, legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0; }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label {
+      padding: 10px 16px; font-size: 14px; cursor: pointer; color: var(--muted);
+      border-right: 1px solid var(--line); white-space: nowrap;
+    }
+    .seg label:last-of-type { border-right: 0; }
+    .seg input:checked + label { background: var(--navy); color: #fff; font-weight: 700; }
+    .seg input:focus-visible + label { outline: 3px solid #93b4ff; outline-offset: -3px; }
+    input[type=text], select {
+      height: 42px; padding: 0 12px; font-size: 15px; color: var(--ink);
+      border: 1px solid #cfd6e2; border-radius: 10px; background: #fff; width: 100%;
+    }
+    input[type=text]:focus, select:focus { outline: 3px solid #bcd0ff; border-color: var(--blue); }
+    button {
+      height: 42px; padding: 0 22px; font-size: 15px; font-weight: 700; color: #fff; cursor: pointer;
+      background: var(--blue); border: 0; border-radius: 10px;
+    }
+    button:hover { background: #1740b5; }
+    button:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+
+    .error {
+      margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-size: 14px;
+      background: var(--danger-bg); border: 1px solid #f3b9b9; color: var(--danger);
+    }
+    .summary { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 24px 0 12px; }
+    .badge {
+      display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px;
+      background: var(--blue-soft); color: var(--navy); font-size: 14px; font-weight: 700;
+    }
+    .badge.empty { background: #eef0f4; color: var(--muted); }
+    .summary .hint { color: var(--muted); font-size: 13px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+    th {
+      background: #f7f9fc; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .2px;
+      text-align: right; padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    td { padding: 14px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafcff; }
+    th.l, td.l { text-align: left; }
+    th.c, td.c { text-align: center; }
+    .rank {
+      display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
+      border-radius: 50%; font-weight: 700; font-size: 13px; color: var(--muted); background: #eef1f6;
+    }
+    .rank.top { background: var(--navy); color: #fff; }
+    .bank { font-weight: 700; }
+    .prod { color: var(--muted); font-size: 13px; white-space: pre-line; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; background: #eef1f6; color: var(--muted); margin: 1px 2px 1px 0; }
+    .net { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .gain { color: #0b6b3a; font-weight: 600; }
+    .cond { margin: 0 2px 12px; font-size: 16px; color: var(--navy); }
+    .cond .sub { color: var(--muted); font-size: 13px; font-weight: 400; }
+    .conds { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; }
+    .conds legend { margin-bottom: 8px; }
+    .conds legend small { font-weight: 400; margin-left: 6px; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; margin: 0 14px 6px 0; font-size: 14px; cursor: pointer; }
+    .chk input { width: 18px; height: 18px; accent-color: var(--blue); }
+    .tag.on { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+    .applied { font-weight: 800; font-size: 15px; }
+    .applied-sub { display: block; font-size: 12px; color: var(--muted); }
+    .status-max { color: #0b6b3a; }
+    .status-unknown { color: var(--gold); }
+    details { margin-top: 6px; }
+    summary { cursor: pointer; font-size: 12.5px; color: var(--blue); }
+    details .raw { margin-top: 6px; padding: 8px 10px; background: #f7f9fc; border-radius: 8px; font-size: 12.5px; color: var(--ink); white-space: pre-line; max-width: 420px; }
+    .note { color: var(--muted); font-size: 13px; margin: 10px 2px 0; }
+    .empty-msg { padding: 28px; text-align: center; color: var(--muted); }
+
+    footer { margin-top: 32px; background: var(--navy); color: #b9c6dd; }
+    footer .wrap { padding-top: 20px; padding-bottom: 28px; font-size: 13px; }
+    footer strong { color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="brand">Fin<span>Rate</span></div>
+      <p>광고 금리가 아니라 <strong>세금(15.4%)을 뗀 뒤 실제로 손에 쥐는 금액</strong>으로 은행 예·적금을 비교합니다.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" aria-label="조회 조건">
+      <form method="get" action=".">
+        <fieldset>
+          <legend>상품 종류</legend>
+          <div class="seg">
+            {% for key, label in type_labels.items() %}
+            <input type="radio" id="type-{{ key }}" name="type" value="{{ key }}" {% if key == product_type %}checked{% endif %}>
+            <label for="type-{{ key }}">{{ label }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <label class="field">
+          <span id="amount-label">{{ "월 납입액(원)" if product_type == "saving" else "예치 금액(원)" }}</span>
+          <input type="text" id="amount" name="amount" value="{{ amount }}" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>기간</span>
+          <select name="months">
+            {% for t in terms %}
+            <option value="{{ t }}" {% if t|string == months %}selected{% endif %}>{{ t }}개월</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">비교하기</button>
+        <fieldset class="conds">
+          <legend>충족할 수 있는 우대조건 <small class="muted">체크한 조건을 모두 충족하는 상품에 최고우대금리를 적용합니다</small></legend>
+          {% for tag, label in cond_labels %}
+          <label class="chk"><input type="checkbox" name="conds" value="{{ tag }}" {% if tag in checked %}checked{% endif %}>{{ label }}</label>
+          {% endfor %}
+        </fieldset>
+      </form>
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+    </section>
+
+    <div class="summary">
+      <span class="badge {% if not base_date %}empty{% endif %}">기준일(수집일): {{ base_date if base_date else "데이터 없음" }}</span>
+      {% if rows %}<span class="hint">세후 수령액 순</span>{% endif %}
+    </div>
+    {% if summary %}
+    <p class="cond">
+      {% if product_type == "saving" %}<strong>월 {{ summary.amount|korwon }} × {{ summary.months }}개월</strong> 기준 <span class="sub">(총 납입 {{ summary.total|korwon }})</span>
+      {% else %}<strong>{{ summary.amount|korwon }} × {{ summary.months }}개월</strong> 예치 기준{% endif %}
+      <span class="sub">· 우대조건: {% if summary.conds %}{{ summary.conds|join(", ") }} 충족 가정{% else %}충족 없음(기본금리 기준){% endif %}</span>
+    </p>
+    {% endif %}
+
+    {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="c">순위</th><th class="l">은행 / 상품</th><th class="l">방식 / 우대조건 태그</th><th>적용 금리</th>
+            <th>세후 수령액</th><th>세후 이자</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td class="c"><span class="rank {% if r.rank <= 3 %}top{% endif %}">{{ r.rank }}</span></td>
+            <td class="l"><div class="bank">{{ r.bank }}</div><div class="prod">{{ r.product }}</div>
+              <details><summary>우대조건 원문</summary><div class="raw">{{ r.spcl_cnd if r.spcl_cnd else "우대조건 정보가 없습니다." }}</div></details></td>
+            <td class="l"><span class="tag">{{ r.rate_type }}</span>{% if r.rsrv_type %}<span class="tag">{{ r.rsrv_type }}</span>{% endif %}
+              <div>{% for t, label, met in r.tags %}<span class="tag {% if met %}on{% endif %}">{{ label }}</span>{% endfor %}</div></td>
+            <td><span class="applied {% if r.rate_status == 'max' %}status-max{% elif r.rate_status == 'unknown' %}status-unknown{% endif %}">{{ r.applied_rate }}%</span>
+              <span class="applied-sub">{% if r.rate_status == "max" %}최고우대 적용{% elif r.rate_status == "unknown" %}조건 판단 불가 · 기본금리{% else %}기본금리 적용{% endif %}{% if r.max_rate is not none and r.max_rate != r.base_rate %} (기본 {{ r.base_rate }}% / 최고 {{ r.max_rate }}%){% endif %}</span></td>
+            <td><span class="net">{{ r.net_amount|won }}원</span></td>
+            <td class="gain">+{{ r.net_interest|won }}원</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if product_type == "saving" %}
+    <p class="note">적금은 매월 같은 금액을 납입한다고 가정해 계산합니다(자유적립 상품도 동일). 수령액은 총 납입액을 포함합니다.</p>
+    {% endif %}
+    <p class="note">우대조건은 키워드 기반 추정이며 실제 조건은 각 금융회사에서 확인하세요.</p>
+    {% elif not error %}
+    <div class="table-wrap"><p class="empty-msg">해당 조건의 상품이 없습니다.</p></div>
+    {% endif %}
+  </main>
+
+  <footer>
+    <div class="wrap"><strong>실제 금리와 조건은 각 금융회사에서 확인하세요.</strong><br>
+    이 서비스는 금융감독원 '금융상품 한눈에' 공시 정보를 바탕으로 한 참고용 계산이며, 가입을 권유하지 않습니다.</div>
+  </footer>
+  <script>
+    // 상품 종류를 바꾸면 라벨과 (기본값 그대로일 때) 금액 기본값을 바로 바꿔 준다. JS가 꺼져 있어도 서버가 같은 처리를 한다.
+    (function () {
+      var defaults = {{ default_amounts | tojson }};
+      var label = document.getElementById("amount-label");
+      var input = document.getElementById("amount");
+      var radios = document.querySelectorAll('input[name="type"]');
+      var current = "{{ product_type }}";
+      radios.forEach(function (r) {
+        r.addEventListener("change", function () {
+          var untouched = input.value.replace(/,/g, "") === String(defaults[current]);
+          label.textContent = r.value === "saving" ? "월 납입액(원)" : "예치 금액(원)";
+          if (untouched) input.value = defaults[r.value];
+          current = r.value;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
